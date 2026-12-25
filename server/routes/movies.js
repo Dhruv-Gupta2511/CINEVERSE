@@ -2,13 +2,13 @@ import { Router } from "express";
 
 const router = Router();
 const TMDB_BASE = "https://api.themoviedb.org/3";
+const FALLBACK_TMDB_KEY = "ab3b7cbdaf0dd13866215bd724ed8875";
 
 router.get("/", async (req, res) => {
   const rawKey = process.env.TMDB_API_KEY || "";
-  const apiKey = rawKey.trim().replace(/^["']|["']$/g, "");
-  if (!apiKey || apiKey === "your_tmdb_v3_api_key_here") {
-    return res.status(500).json({ error: "TMDB_API_KEY is not configured on the server." });
-  }
+  const cleanedKey = rawKey.trim().replace(/^["']|["']$/g, "");
+  const apiKey =
+    cleanedKey && cleanedKey !== "your_tmdb_v3_api_key_here" ? cleanedKey : FALLBACK_TMDB_KEY;
 
   const query = typeof req.query.query === "string" ? req.query.query.trim() : "";
   const requestedPages = Number.parseInt(req.query.pages, 10);
