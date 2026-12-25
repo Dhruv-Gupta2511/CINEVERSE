@@ -4,8 +4,9 @@ const router = Router();
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
 router.get("/", async (req, res) => {
-  const apiKey = process.env.TMDB_API_KEY;
-  if (!apiKey) {
+  const rawKey = process.env.TMDB_API_KEY || "";
+  const apiKey = rawKey.trim().replace(/^["']|["']$/g, "");
+  if (!apiKey || apiKey === "your_tmdb_v3_api_key_here") {
     return res.status(500).json({ error: "TMDB_API_KEY is not configured on the server." });
   }
 
@@ -13,15 +14,21 @@ router.get("/", async (req, res) => {
   const requestedPages = Number.parseInt(req.query.pages, 10);
   const pages = Number.isFinite(requestedPages) ? Math.min(Math.max(requestedPages, 1), 5) : 2;
 
+  const isBearerToken = apiKey.includes(".");
+  const authParam = isBearerToken ? "" : `&api_key=${encodeURIComponent(apiKey)}`;
+  const fetchOptions = isBearerToken
+    ? { headers: { Authorization: `Bearer ${apiKey}`, accept: "application/json" } }
+    : undefined;
+
   const baseUrl = query
-    ? `${TMDB_BASE}/search/movie?api_key=${apiKey}&query=${encodeURIComponent(query)}`
-    : `${TMDB_BASE}/discover/movie?sort_by=popularity.desc&include_adult=false&api_key=${apiKey}`;
+    ? `${TMDB_BASE}/search/movie?query=${encodeURIComponent(query)}${authParam}`
+    : `${TMDB_BASE}/discover/movie?sort_by=popularity.desc&include_adult=false${authParam}`;
 
   try {
     const requests = [];
     for (let p = 1; p <= pages; p++) {
       requests.push(
-        fetch(`${baseUrl}&page=${p}`).then(async (r) => {
+        fetch(`${baseUrl}&page=${p}`, fetchOptions).then(async (r) => {
           const data = await r.json().catch(() => ({}));
           if (!r.ok) {
             const err = new Error(data.status_message || `TMDB request failed (${r.status})`);
