@@ -1,59 +1,86 @@
 # CineVerse
 
-A sleek, responsive movie discovery web application built with **HTML**, **CSS**, and **vanilla JavaScript**, powered by [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
+A full-stack **MERN** (MongoDB, Express.js, React, Node.js) movie discovery web application powered by [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
 ## Features
 
-- **Discover Popular Movies:** Loads trending popular films (`discover/movie`) on startup across multiple pages.
+- **Discover Popular Movies:** Loads trending popular films (`discover/movie`) via an Express API proxy.
 - **Live Search:** Debounced search bar (400 ms) and form submission querying TMDB's `/search/movie` endpoint.
 - **Sort & Filter:**
-  - Sort loaded movies by **Popularity**, **Top rated** (`vote_count > 50`), or **Newest** release date.
-  - Bookmark favorite movies with the `♥` button (persisted in `localStorage`) and toggle **♥ Favorites** view.
+  - Sort movies by **Popularity**, **Top rated** (`vote_count > 50`), or **Newest** release date.
+  - Bookmark favorite movies with `♥` — persisted in **MongoDB** — and toggle the **♥ Favorites** view.
 - **Interactive UI:**
   - Responsive CSS Grid layout with poster cards, rating badges, and hover overview previews.
   - 3D cursor-tilt and glare effect on cards, with `prefers-reduced-motion` accessibility support.
   - Detail modal displaying each film's backdrop, rating, release date, and full overview (closable via `×`, backdrop click, or `Escape`).
-- **Clear Error Handling:** Displays TMDB API error messages or connection issues cleanly in the grid instead of failing silently.
 
 ## Tech Stack
 
-- **HTML5** (`index.html`)
-- **CSS3** (`styles.css` — CSS Grid, custom properties, glassmorphism header, 3D transforms)
-- **Vanilla JavaScript** (`script.js` — Fetch API, `Promise.all`, `localStorage`)
-- **TMDB API v3** & Google Fonts (`Poppins`)
+- **Frontend:** React 18, Vite, CSS3 (`client/`)
+- **Backend:** Node.js, Express.js (`server/`)
+- **Database:** MongoDB with Mongoose (`server/models/Favorite.js`)
+- **External API:** TMDB API v3
 
 ## Project Structure
 
 ```text
-├── index.html   # Page markup, search header, toolbar, movie grid, and modal
-├── styles.css   # Dark theme styling, responsive grid, tilt/glare & modal animations
-├── script.js    # TMDB API fetching, search, sorting, favorites, tilt & modal logic
+├── client/                  # React + Vite frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── MovieCard.jsx
+│   │   │   └── MovieModal.jsx
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── server/                  # Node.js + Express.js backend
+│   ├── models/
+│   │   └── Favorite.js
+│   ├── routes/
+│   │   ├── favorites.js
+│   │   └── movies.js
+│   └── index.js
+├── .env.example
+├── package.json
 └── README.md
 ```
 
-## Getting Started
+## Environment Variables
 
-1. **Clone the repository:**
+Create a `.env` file in the root directory (or configure these in Render):
+
+| Variable | Description |
+| --- | --- |
+| `TMDB_API_KEY` | Your TMDB v3 API key |
+| `MONGODB_URI` | MongoDB connection string (e.g. MongoDB Atlas URI) |
+| `PORT` | Server port (defaults to `5000` locally; provided automatically by Render) |
+
+## Local Development
+
+1. **Install dependencies and build:**
    ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
+   npm install
+   npm run build
+   ```
+2. **Run in production mode:**
+   ```bash
+   npm start
+   ```
+3. **Or run backend & frontend dev servers separately:**
+   ```bash
+   npm run dev:server
+   npm run dev:client
    ```
 
-2. **Configure your TMDB API key:**
-   - Create a free account on [TMDB](https://www.themoviedb.org/) and generate a v3 API key in **Settings → API**.
-   - Open `script.js` and set `API_KEY`:
-     ```js
-     const API_KEY = "YOUR_TMDB_API_KEY";
-     ```
-   > **Note:** Since this is a purely client-side app, any API key in `script.js` is visible in browser requests. Avoid committing private secrets or paid keys to public repositories.
+## Deploying on Render (Web Service)
 
-3. **Run locally:**
-   - Open `index.html` directly in your browser, **or** start a local static server:
-     ```bash
-     # Python 3
-     python -m http.server 5500
-     ```
-     Then visit `http://localhost:5500`.
+- **Build Command:** `npm install && npm run build`
+- **Start Command:** `npm start`
+- **Environment Variables:**
+  - `TMDB_API_KEY`
+  - `MONGODB_URI`
 
 ## Acknowledgments
 
